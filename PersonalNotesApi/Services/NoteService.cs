@@ -95,17 +95,6 @@ public class NoteService : INoteService
         };
     }
 
-    // public async Task<bool> DeleteNoteAsync(int id, int userId)
-    // {
-    //     var note = await _context.Notes
-    //         .FirstOrDefaultAsync(n => n.Id == id && n.UserId == userId);
-    //     if (note == null) return false;
-
-    //     _context.Notes.Remove(note);
-    //     await _context.SaveChangesAsync();
-    //     return true;
-    // }
-
     public async Task<List<NoteDto>> GetNotesByCategoryAsync(string category, int userId)
     {
         // 將 string 轉成 Enum（如果轉換失敗，回傳空 List）
