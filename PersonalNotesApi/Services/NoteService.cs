@@ -95,16 +95,16 @@ public class NoteService : INoteService
         };
     }
 
-    public async Task<bool> DeleteNoteAsync(int id, int userId)
-    {
-        var note = await _context.Notes
-            .FirstOrDefaultAsync(n => n.Id == id && n.UserId == userId);
-        if (note == null) return false;
+    // public async Task<bool> DeleteNoteAsync(int id, int userId)
+    // {
+    //     var note = await _context.Notes
+    //         .FirstOrDefaultAsync(n => n.Id == id && n.UserId == userId);
+    //     if (note == null) return false;
 
-        _context.Notes.Remove(note);
-        await _context.SaveChangesAsync();
-        return true;
-    }
+    //     _context.Notes.Remove(note);
+    //     await _context.SaveChangesAsync();
+    //     return true;
+    // }
 
     public async Task<List<NoteDto>> GetNotesByCategoryAsync(string category, int userId)
     {
@@ -227,6 +227,7 @@ public class NoteService : INoteService
         await _context.SaveChangesAsync();
         return true;
     }
+
 
     public async Task<bool> UpdateAsync(int id, NoteDto dto, int userId)
     {

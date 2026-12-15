@@ -12,7 +12,7 @@ public interface INoteService
     Task<NoteDto?> GetNoteByIdAsync(int id, int userId);       // 改
     Task<NoteDto> CreateNoteAsync(NoteDto dto, int userId);  // 改（回傳 NoteDto）
     Task<NoteDto?> UpdateNoteAsync(int id, NoteDto dto, int userId);  // 改
-    Task<bool> DeleteNoteAsync(int id, int userId);            // 唔使改（Delete 冇回傳 Note）
+    // Task<bool> DeleteNoteAsync(int id, int userId);            // 唔使改（Delete 冇回傳 Note）
     [Obsolete("Use GetNotesByCategoryPagedAsync instead.")]
     Task<List<NoteDto>> GetNotesByCategoryAsync(string category, int userId);  // 改
     Task<List<Note>> SearchNotesAsync(string query, int userId);
