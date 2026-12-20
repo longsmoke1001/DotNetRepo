@@ -72,28 +72,28 @@ public class NoteService : INoteService
         };
     }
 
-    public async Task<NoteDto?> UpdateNoteAsync(int id, NoteDto dto, int userId)
-    {
-        var note = await _context.Notes
-            .FirstOrDefaultAsync(n => n.Id == id && n.UserId == userId);
-        if (note == null) return null;
+    // public async Task<NoteDto?> UpdateNoteAsync(int id, NoteDto dto, int userId)
+    // {
+    //     var note = await _context.Notes
+    //         .FirstOrDefaultAsync(n => n.Id == id && n.UserId == userId);
+    //     if (note == null) return null;
 
-        note.Title = dto.Title;
-        note.Content = dto.Content;
-        note.Category = Enum.TryParse<NoteCategory>(dto.Category, out var category) ? category : NoteCategory.general;
-        note.UpdatedAt = DateTime.Now;
+    //     note.Title = dto.Title;
+    //     note.Content = dto.Content;
+    //     note.Category = Enum.TryParse<NoteCategory>(dto.Category, out var category) ? category : NoteCategory.general;
+    //     note.UpdatedAt = DateTime.Now;
 
-        await _context.SaveChangesAsync();
-        return new NoteDto
-        {
-            Id = note.Id,
-            Title = note.Title,
-            Content = note.Content,
-            Category = note.Category.ToString(),
-            CreatedAt = note.CreatedAt,
-            UpdatedAt = note.UpdatedAt
-        };
-    }
+    //     await _context.SaveChangesAsync();
+    //     return new NoteDto
+    //     {
+    //         Id = note.Id,
+    //         Title = note.Title,
+    //         Content = note.Content,
+    //         Category = note.Category.ToString(),
+    //         CreatedAt = note.CreatedAt,
+    //         UpdatedAt = note.UpdatedAt
+    //     };
+    // }
 
     public async Task<List<NoteDto>> GetNotesByCategoryAsync(string category, int userId)
     {
