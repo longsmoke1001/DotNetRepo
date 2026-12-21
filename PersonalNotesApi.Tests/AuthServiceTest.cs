@@ -47,6 +47,8 @@ public class AuthServiceTests
         Assert.NotNull(user);
         Assert.Equal("leo", user.Username);
         Assert.Single(context.Users);
+        Assert.NotEqual("password123", user.PasswordHash); // Ensure the password is hashed
+        Assert.True(BCrypt.Net.BCrypt.Verify("password123", user.PasswordHash));
     }
 
     [Fact]
@@ -102,6 +104,20 @@ public class AuthServiceTests
     }
 
     [Fact]
+    public async Task Authenticate_ShouldReturnNull_ForNonExistentUser()
+    {
+        // Arrange
+        var context = GetInMemoryDbContext();
+        var config = GetConfiguration();
+        var service = new AuthService(config, context);
+
+        // Act
+        var user = await service.AuthenticateAsync("nonexistent", "password");
+
+        // Assert
+        Assert.Null(user);
+    }
+    [Fact]
     public void GenerateToken_ShouldReturnToken()
     {
         // Arrange
@@ -117,6 +133,63 @@ public class AuthServiceTests
         // Assert
         Assert.NotNull(token);
         Assert.NotEmpty(token);
-        Assert.Contains(".", token);   // JWT 有三個部分
+        Assert.Equal(3, token.Split('.').Length); // JWT tokens have three parts separated by dots
     }
+
+    [Fact]
+    public async Task ChangePasswordAsync_ShouldChangePassword_ForExistingUser()
+    {
+        // Arrange
+        var context = GetInMemoryDbContext();
+        var config = GetConfiguration();
+        var service = new AuthService(config, context);
+
+        var user = await service.RegisterAsync("leo", "password123");
+
+        // Act
+        var result = await service.ChangePasswordAsync(user!.Id, "password123", "newpassword456");
+
+        // Assert
+        Assert.True(result);
+
+        // Verify that the password has been changed
+        var updatedUser = await context.Users.FindAsync(user!.Id);
+        Assert.NotNull(updatedUser);
+        Assert.True(BCrypt.Net.BCrypt.Verify("newpassword456", updatedUser.PasswordHash));
+        Assert.False(BCrypt.Net.BCrypt.Verify("password123", updatedUser.PasswordHash));// Ensure the old password no longer works
+    }
+
+    [Fact]
+    public async Task ChangePasswordAsync_ShouldReturnFalse_ForNonExistentUser()
+    {
+        // Arrange
+        var context = GetInMemoryDbContext();
+        var config = GetConfiguration();
+        var service = new AuthService(config, context);
+
+        // Act
+        var result = await service.ChangePasswordAsync(999, "oldpassword", "newpassword");
+
+        // Assert
+        Assert.False(result);
+    }
+
+    [Fact]
+    public async Task ChangePasswordAsync_ShouldReturnFalse_ForIncorrectOldPassword()
+    {
+        // Arrange
+        var context = GetInMemoryDbContext();
+        var config = GetConfiguration();
+        var service = new AuthService(config, context);
+
+        var user = await service.RegisterAsync("leo", "password123");
+
+        // Act
+        var result = await service.ChangePasswordAsync(user!.Id, "wrongoldpassword", "newpassword456");
+
+        // Assert
+        Assert.False(result);
+        Assert.True(BCrypt.Net.BCrypt.Verify("password123", user.PasswordHash)); // Ensure the password has not changed
+    }
+    
 }
